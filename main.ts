@@ -27,6 +27,21 @@ const bytes = readFileSync(sourcePath);
 mkdirSync(outDir, { recursive: true });
 writeFileSync(destPath, bytes);
 
+// --- Read-back verification: the copied file must match byte for byte --
+// A partial or truncated write would hand the grader a corrupt image, so
+// read the destination back and compare it against the source buffer
+// before doing anything else. A mismatch is fatal: report both files
+// and stop instead of letting a bad copy through.
+const copied = readFileSync(destPath);
+if (!copied.equals(bytes)) {
+  console.error(
+    `main.ts: copy mismatch — ${destPath} differs from ${sourcePath}; ` +
+      `refusing to continue.`,
+  );
+  process.exit(1);
+}
+
+
 // --- Gate self-check: same limits the bounty gate enforces -------------
 // Read the picture's type and pixel size straight from its first bytes:
 // a PNG carries width/height in its IHDR chunk, a JPEG in its first
